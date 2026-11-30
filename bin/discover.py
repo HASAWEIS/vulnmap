@@ -45,6 +45,8 @@ def main() -> int:
     ap.add_argument("--llm-review", action="store_true",
                     help="D3.5 复核走一次 LLM 独立判断（默认关闭=规则复核）；"
                          "失败自动回退规则复核，且不得越过 confirmed 门禁")
+    ap.add_argument("--reach", action="store_true",
+                    help="在调用点与 fuzz 之间生成 reach_plan.json（守卫→种子）")
     ap.add_argument("--eval", action="store_true", help="D5：ranked vs random 对照")
     ap.add_argument("--ab", action="store_true", help="D5：Agent 种子 vs 纯 fuzz 对照")
     ap.add_argument("--db", default=None, help="SQLite 台账路径（默认 out/campaign.db）")
@@ -93,6 +95,15 @@ def main() -> int:
                            target_yaml=Path(args.target_yaml) if args.target_yaml else None,
                            isolation=args.isolation,
                            require_isolation=args.require_isolation)
+    if args.reach:
+        from agent.discovery import reach
+        doc = reach.plan_from_outdir(out, target, limit_sites=args.max_sites)
+        print(json.dumps({"reach_plan": str(Path(out) / "reach_plan.json"),
+                          "sites_planned": doc.get("sites_planned"),
+                          "with_constraints": doc.get("with_constraints"),
+                          "with_repaired": doc.get("with_repaired"),
+                          "no_seed": doc.get("no_seed")},
+                         ensure_ascii=False, indent=2))
     print(json.dumps({"campaign": summary["campaign"],
                       "risk_stats": summary["risk_stats"],
                       "coverage": summary["coverage"],
