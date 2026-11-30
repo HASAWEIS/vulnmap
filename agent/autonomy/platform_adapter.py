@@ -51,7 +51,7 @@ def pack_from_platform(db_path, task_id, pack_root, *, event_cap=200) -> dict:
             return {"ok": False, "reason": "task_not_found", "task_id": task_id}
         budget = _json(task["budget_json"], {}) or {}
         events = con.execute(
-            "select seq, ts, event_type, stage from task_events where task_id=? "
+            "select seq, ts, event_type, stage, payload_json from task_events where task_id=? "
             "order by seq limit ?", (task_id, event_cap)).fetchall()
         total_events = con.execute(
             "select count(*) from task_events where task_id=?", (task_id,)).fetchone()[0]
@@ -60,10 +60,13 @@ def pack_from_platform(db_path, task_id, pack_root, *, event_cap=200) -> dict:
         if "task_evidence" in tables:
             # evidence 是内容寻址：同一 sha256 可能对应多个路径。
             # 用 in 子查询按 path 取全部实体，避免 join 把同内容文件乘开。
+            te_cols = {d[1] for d in con.execute("pragma table_info(task_evidence)")}
+            producer_expr = "te.producer" if "producer" in te_cols else "'unknown'"
             evid = con.execute(
-                "select sha256, size, path from evidence "
-                "where sha256 in (select sha256 from task_evidence where task_id=?) "
-                "group by path", (task_id,)).fetchall()
+                "select e.sha256, e.size, e.path, %s as producer, te.kind "
+                "from evidence e join task_evidence te on te.sha256 = e.sha256 "
+                "where te.task_id=? group by e.path" % producer_expr,
+                (task_id,)).fetchall()
         elif "evidence" in tables:
             evid = con.execute("select sha256, size, path from evidence").fetchall()
 
@@ -111,13 +114,39 @@ def pack_from_platform(db_path, task_id, pack_root, *, event_cap=200) -> dict:
         "target": task["target"], "benchmark": task["benchmark"],
     }, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
 
-    (pack.root / "interventions.jsonl").write_text("", encoding="utf-8")
+    human_events = [e for e in events
+                    if str(e["event_type"]).startswith(("evidence.attached",
+                                                        "human.", "task.attached"))]
+    human_rows = [e for e in evid if (e["producer"] or "") == "human"]
+    with open(pack.root / "interventions.jsonl", "w", encoding="utf-8") as fh:
+        for e in human_events:
+            fh.write(json.dumps({"ts": _ts(e["ts"]), "kind": "provided_input",
+                                 "detail": {"event": e["event_type"], "seq": e["seq"],
+                                            "stage": e["stage"]}},
+                                ensure_ascii=False) + chr(10))
+        # 即使没有对应事件，只要库里把来源记成 human，也必须留下干预记录
+        for e in human_rows:
+            fh.write(json.dumps({"ts": _ts(events[-1]["ts"]) if events else 0.0,
+                                 "kind": "provided_input",
+                                 "detail": {"sha256": e["sha256"], "kind": e["kind"],
+                                            "source": "task_evidence.producer=human"}},
+                                ensure_ascii=False) + chr(10))
 
     with open(pack.root / "observations.jsonl", "w", encoding="utf-8") as fh:
         for e in events:
             fh.write(json.dumps({"ts": _ts(e["ts"]), "kind": e["event_type"],
                                  "detail": {"seq": e["seq"], "stage": e["stage"]}},
                                 ensure_ascii=False) + chr(10))
+
+    bound = {}
+    for e in events:
+        try:
+            payload = json.loads(e["payload_json"] or "{}") if "payload_json" in e.keys() else {}
+        except Exception:                     # noqa: BLE001
+            payload = {}
+        sha = str(payload.get("sha256") or "")
+        if sha:
+            bound.setdefault(sha, e["seq"])
 
     (pack.root / "artifacts").mkdir(parents=True, exist_ok=True)
     with open(pack.root / "artifacts.jsonl", "w", encoding="utf-8") as fh:
@@ -130,7 +159,11 @@ def pack_from_platform(db_path, task_id, pack_root, *, event_cap=200) -> dict:
             fh.write(json.dumps({
                 "ts": _ts(events[-1]["ts"]) if events else 0.0,
                 "name": src.name, "path": rel,
-                "producer": "agent", "sha256": e["sha256"], "size": e["size"],
+                # 来源以库内 producer 为准；没有绑定事件的 Agent 工件降为 unknown
+                "producer": ("unknown" if (e["producer"] or "unknown") == "agent"
+                             and e["sha256"] not in bound else (e["producer"] or "unknown")),
+                "kind": e["kind"], "event_seq": bound.get(e["sha256"]),
+                "sha256": e["sha256"], "size": e["size"],
                 "present": dst.is_file(),
                 "actual_sha256": sha_file(dst) if dst.is_file() else None,
             }, ensure_ascii=False) + chr(10))

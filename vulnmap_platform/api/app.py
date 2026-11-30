@@ -535,7 +535,34 @@ def report():
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "workspace": str(WS), "cases": len(_case_dirs())}
+    """只读健康检查：版本、统计来源、最近刷新时间。
+
+    「刷新时间」取统计来源文件自身的 mtime，而不是进程启动时间——
+    页面数字变了，这里必须跟着变，避免"服务在跑但数字是旧的"。
+    """
+    import datetime as _dt
+
+    ledger = ROOT / "experiments" / "LEDGER.json"
+    try:
+        stats_mtime = (_dt.datetime.fromtimestamp(ledger.stat().st_mtime)
+                       .astimezone().isoformat(timespec="seconds"))
+    except OSError:
+        stats_mtime = None
+    try:
+        version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    except OSError:
+        version = "unversioned"
+    return {
+        "ok": True,
+        "version": version,
+        "workspace": str(WS),
+        "cases": len(_case_dirs()),
+        "stats_source": {"path": str(ledger.relative_to(ROOT)),
+                         "mtime": stats_mtime,
+                         "present": ledger.is_file()},
+        "refreshed_at": _dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "read_only": True,
+    }
 
 
 # ---------- Discovery（只读证据视图）----------

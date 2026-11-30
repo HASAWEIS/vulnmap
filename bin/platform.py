@@ -139,8 +139,15 @@ def cmd_attach(args) -> int:
     store = _db(args)
     try:
         store.get_task(args.task_id)
+        # attach 是人工动作：来源记 human，并留下一条人工介入事件，
+        # 导出运行包时才不会被误判成 Agent 产出。
         ref = EvidenceStore(store, Path(args.root)).put_file(
-            args.task_id, args.kind, args.path, source_stage=args.stage)
+            args.task_id, args.kind, args.path, source_stage=args.stage,
+            producer="human")
+        store.append_event(args.task_id, "evidence.attached", stage=args.stage,
+                           payload={"sha256": ref.sha256, "kind": args.kind,
+                                    "producer": "human", "by": "cli.attach",
+                                    "path": str(args.path)})
     except Exception as exc:
         print(f"attach failed: {exc}", file=sys.stderr)
         return 2

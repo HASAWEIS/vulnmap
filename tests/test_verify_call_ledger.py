@@ -253,16 +253,24 @@ def test_param_evidence_never_reports_complete_without_rows(tmp_path, monkeypatc
                               prompt_version="p5")
         finally:
             llm_mod.reset_run_context(token)
-    complete = VerifyStage._param_evidence(Shim(), 1)
-    assert complete["status"] == "complete"
-    assert complete["sent"] == 1
-    assert complete["call_key_prefix"] == "r-evidence::"
+    # 没声明必需调用 -> 不得用旧汇总顶替（P0：缺对账不能报 complete）
+    undeclared = VerifyStage._param_evidence(Shim(), 1)
+    assert undeclared["status"] == "incomplete"
+    assert undeclared["reason"] == "no_required_calls_declared"
+    # 显式声明必需调用且账本对得上，才算 complete
+    row = json.loads(good.read_text(encoding="utf-8").splitlines()[0])
+    traced = VerifyStage._param_evidence(Shim(), 1, [
+        {"call_id": row["call_id"], "request_sha256": row["request_sha256"]}])
+    assert traced["status"] == "complete"
+    assert traced["checked"] == 1
+    assert traced["call_key_prefix"] == "r-evidence::"
 
     # 有闭环轮次但账本里没有本 run 的行 -> 不能算齐全
     monkeypatch.setenv("VULNMAP_LLM_LEDGER", str(tmp_path / "empty.jsonl"))
     no_rows = VerifyStage._param_evidence(Shim(), 3)
     assert no_rows["status"] == "incomplete"
-    assert no_rows["reason"] == "no_rows_for_run"
+    assert no_rows["reason"] == "no_required_calls_declared", (
+        "旧汇总的 no_rows_for_run 不能再被用来顶替缺失的必需调用清单")
 # ---------------------------------------------------------------- 必需调用逐条核对
 def _write_rows(path, rows):
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
@@ -344,3 +352,38 @@ def test_verify_stage_reports_incomplete_when_required_missing(ledger_env):
                     {"call_id": "call-0002", "request_sha256": "a" * 64}])
     assert out["status"] == "incomplete"
     assert out["missing"] == ["call-0002"]
+
+
+# ---------------------------------------------------------------- P0：缺 ID/哈希/重复一律 incomplete
+def test_missing_call_id_is_incomplete(ledger_env):
+    _write_rows(ledger_env, [_row("r-1", "call-0001")])
+    out = llm_mod.ledger_check_required("r-1", "verify", [
+        {"call_id": "", "request_sha256": "a" * 64},
+        {"call_id": "call-0001", "request_sha256": "a" * 64}])
+    assert out["status"] == "incomplete"
+    assert out["missing_id"], "缺调用 ID 必须被列出"
+    assert out["checked"] == 2, "缺 ID 的项也要计入 checked，不能被跳过"
+
+
+def test_missing_request_hash_is_incomplete(ledger_env):
+    _write_rows(ledger_env, [_row("r-1", "call-0001")])
+    out = llm_mod.ledger_check_required("r-1", "verify", [
+        {"call_id": "call-0001", "request_sha256": ""}])
+    assert out["status"] == "incomplete"
+    assert out["missing_hash"] == ["call-0001"]
+
+
+def test_duplicate_required_ref_is_incomplete(ledger_env):
+    _write_rows(ledger_env, [_row("r-1", "call-0001")])
+    out = llm_mod.ledger_check_required("r-1", "verify", [
+        {"call_id": "call-0001", "request_sha256": "a" * 64},
+        {"call_id": "call-0001", "request_sha256": "a" * 64}])
+    assert out["status"] == "incomplete"
+    assert out["duplicate_refs"] == ["call-0001"]
+
+
+def test_empty_required_list_is_incomplete(ledger_env):
+    _write_rows(ledger_env, [_row("r-1", "call-0001")])
+    out = llm_mod.ledger_check_required("r-1", "verify", [])
+    assert out["status"] == "incomplete"
+    assert out["reason"] == "no_required_calls_declared"

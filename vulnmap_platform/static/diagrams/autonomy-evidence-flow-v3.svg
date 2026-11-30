@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1390" viewBox="0 0 1800 1390" xml:lang="zh-CN" role="img" aria-labelledby="title desc">
+<title id="title">自主运行与证据验收流程</title>
+<desc id="desc">四阶段流程图。冻结任务与可见输入，受控运行和逐步留痕，生成可复核运行包，最后独立验收和分类归档。</desc>
+<defs><marker id="arrow" viewBox="0 0 8 8" markerWidth="7" markerHeight="7" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#173f70"/></marker></defs>
+<g font-family="Noto Sans CJK SC, PingFang SC, Microsoft YaHei, sans-serif">
+<rect x="0" y="0" width="1800" height="1390" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<rect x="45" y="35" width="8" height="62" rx="0" fill="#173f70" stroke="none" stroke-width="1.5"/>
+<text x="72" y="75" fill="#173f70" font-size="43" font-weight="750" text-anchor="start">自主运行与证据验收流程</text>
+<text x="73" y="111" fill="#4b6581" font-size="21" font-weight="500" text-anchor="start">从冻结任务到独立复算：每个节点标明处理模块和可检查的产物。</text>
+<text x="1755" y="65" fill="#173f70" font-size="26" font-weight="750" text-anchor="end" font-family="monospace">VULNMAP</text>
+<text x="1755" y="98" fill="#4b6581" font-size="17" font-weight="500" text-anchor="end">技术图集  /  03  /  2026-11</text>
+<rect x="45" y="136" width="1710" height="85" rx="8" fill="#eaf3fb" stroke="#cbdced" stroke-width="1.5"/>
+<text x="64" y="170" fill="#173f70" font-size="21" font-weight="750" text-anchor="start">输入边界</text>
+<text x="197" y="170" fill="#213b55" font-size="20" font-weight="400" text-anchor="start">无害保留样例：只给任务、可见材料、权限和预算；预期结果交给独立校验器。</text>
+<text x="197" y="202" fill="#4b6581" font-size="18" font-weight="400" text-anchor="start">另一入口：可从平台任务库只读导出已有运行事实，导出不代表发生了一次新运行。</text>
+<rect x="45" y="241" width="43" height="36" rx="7" fill="#173f70" stroke="#173f70" stroke-width="1.5"/>
+<text x="66.5" y="265" fill="#ffffff" font-size="18" font-weight="750" text-anchor="middle" font-family="monospace">01</text>
+<text x="100" y="266" fill="#173f70" font-size="25" font-weight="750" text-anchor="start">任务准入与运行绑定</text>
+<text x="1755" y="266" fill="#4b6581" font-size="17" font-weight="500" text-anchor="end">先固定可见范围；保留答案不进入运行包</text>
+<rect x="45" y="290" width="554" height="150" rx="10" fill="#f2f7fc" stroke="#cbdced" stroke-width="1.5"/>
+<text x="62" y="323" fill="#173f70" font-size="23" font-weight="750" text-anchor="start">冻结可见资料</text>
+<text x="62" y="351" fill="#4b6581" font-size="18" font-weight="400" text-anchor="start">记录文件哈希、大小及运行起点</text>
+<text x="62" y="382" fill="#146d6e" font-size="17" font-weight="750" text-anchor="start">模块</text>
+<text x="116" y="382" fill="#213b55" font-size="16" font-weight="650" text-anchor="start" font-family="monospace">agent/autonomy/pack.py</text>
+<line x1="62" y1="399" x2="582" y2="399" stroke="#d8e5f1" stroke-width="1.5"/>
+<text x="62" y="424" fill="#4b6581" font-size="17" font-weight="650" text-anchor="start">产物</text>
+<text x="116" y="424" fill="#146d6e" font-size="17" font-weight="650" text-anchor="start">frozen_inputs.json</text>
+<path d="M602 366 L618 366" fill="none" stroke="#173f70" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="623" y="290" width="554" height="150" rx="10" fill="#f2f7fc" stroke="#cbdced" stroke-width="1.5"/>
+<text x="640" y="323" fill="#173f70" font-size="23" font-weight="750" text-anchor="start">绑定任务、预算与身份</text>
+<text x="640" y="351" fill="#4b6581" font-size="18" font-weight="400" text-anchor="start">把任务描述、运行标识和上限写入包头</text>
+<text x="640" y="382" fill="#146d6e" font-size="17" font-weight="750" text-anchor="start">模块</text>
+<text x="694" y="382" fill="#213b55" font-size="16" font-weight="650" text-anchor="start" font-family="monospace">RunPack · run.json</text>
+<line x1="640" y1="399" x2="1160" y2="399" stroke="#d8e5f1" stroke-width="1.5"/>
+<text x="640" y="424" fill="#4b6581" font-size="17" font-weight="650" text-anchor="start">产物</text>
+<text x="694" y="424" fill="#146d6e" font-size="17" font-weight="650" text-anchor="start">run_id / budget / started_at</text>
+<path d="M1180 366 L1196 366" fill="none" stroke="#173f70" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1201" y="290" width="554" height="150" rx="10" fill="#f2f7fc" stroke="#cbdced" stroke-width="1.5"/>
+<text x="1218" y="323" fill="#173f70" font-size="23" font-weight="750" text-anchor="start">限定判据可见性</text>
+<text x="1218" y="351" fill="#4b6581" font-size="18" font-weight="400" text-anchor="start">预期结果仅供独立验收，不给执行侧</text>
+<text x="1218" y="382" fill="#146d6e" font-size="17" font-weight="750" text-anchor="start">模块</text>
+<text x="1272" y="382" fill="#213b55" font-size="16" font-weight="650" text-anchor="start" font-family="monospace">agent/autonomy/verify.py</text>
+<line x1="1218" y1="399" x2="1738" y2="399" stroke="#d8e5f1" stroke-width="1.5"/>
+<text x="1218" y="424" fill="#4b6581" font-size="17" font-weight="650" text-anchor="start">产物</text>
+<text x="1272" y="424" fill="#146d6e" font-size="17" font-weight="650" text-anchor="start">expected.json（包外保留）</text>
+<rect x="45" y="454" width="1710" height="46" rx="7" fill="#edf5fb" stroke="#cbdced" stroke-width="1.5"/>
+<text x="63" y="484" fill="#173f70" font-size="18" font-weight="750" text-anchor="start">启动口径</text>
+<text x="248" y="484" fill="#4b6581" font-size="17" font-weight="550" text-anchor="start">示例执行与平台证据导出是两个入口；不能用导出动作冒充 Agent 自主运行。</text>
+<rect x="45" y="525" width="43" height="36" rx="7" fill="#173f70" stroke="#173f70" stroke-width="1.5"/>
+<text x="66.5" y="549" fill="#ffffff" font-size="18" font-weight="750" text-anchor="middle" font-family="monospace">02</text>
+<text x="100" y="550" fill="#173f70" font-size="25" font-weight="750" text-anchor="start">受控运行与逐步留痕</text>
+<text x="1755" y="550" fill="#4b6581" font-size="17" font-weight="500" text-anchor="end">工件、观测、人工介入分别记录</text>
+<rect x="45" y="574" width="554" height="150" rx="10" fill="#ffffff" stroke="#cbdced" stroke-width="1.5"/>
+<text x="62" y="607" fill="#173f70" font-size="23" font-weight="750" text-anchor="start">记录执行观测</text>
+<text x="62" y="635" fill="#4b6581" font-size="18" font-weight="400" text-anchor="start">保留执行顺序、阶段、观测值和时间</text>
+<text x="62" y="666" fill="#146d6e" font-size="17" font-weight="750" text-anchor="start">模块</text>
+<text x="116" y="666" fill="#213b55" font-size="16" font-weight="650" text-anchor="start" font-family="monospace">RunPack / exec_probe_facts()</text>
+<line x1="62" y1="683" x2="582" y2="683" stroke="#d8e5f1" stroke-width="1.5"/>
+<text x="62" y="708" fill="#4b6581" font-size="17" font-weight="650" text-anchor="start">产物</text>
+<text x="116" y="708" fill="#146d6e" font-size="17" font-weight="650" text-anchor="start">observations.jsonl</text>
+<path d="M602 650 L618 650" fill="none" stroke="#173f70" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="623" y="574" width="554" height="150" rx="10" fill="#ffffff" stroke="#cbdced" stroke-width="1.5"/>
+<text x="640" y="607" fill="#173f70" font-size="23" font-weight="750" text-anchor="start">登记工件来源</text>
+<text x="640" y="635" fill="#4b6581" font-size="18" font-weight="400" text-anchor="start">登记包内路径、产出者、时刻及 SHA-256</text>
+<text x="640" y="666" fill="#146d6e" font-size="17" font-weight="750" text-anchor="start">模块</text>
+<text x="694" y="666" fill="#213b55" font-size="16" font-weight="650" text-anchor="start" font-family="monospace">agent/autonomy/pack.py</text>
+<line x1="640" y1="683" x2="1160" y2="683" stroke="#d8e5f1" stroke-width="1.5"/>
+<text x="640" y="708" fill="#4b6581" font-size="17" font-weight="650" text-anchor="start">产物</text>
+<text x="694" y="708" fill="#146d6e" font-size="17" font-weight="650" text-anchor="start">artifacts.jsonl + artifacts/</text>
+<path d="M1180 650 L1196 650" fill="none" stroke="#173f70" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1201" y="574" width="554" height="150" rx="10" fill="#ffffff" stroke="#cbdced" stroke-width="1.5"/>
+<text x="1218" y="607" fill="#173f70" font-size="23" font-weight="750" text-anchor="start">另记人工介入</text>
+<text x="1218" y="635" fill="#4b6581" font-size="18" font-weight="400" text-anchor="start">关键输入或修正写入记录，不抹去历史</text>
+<text x="1218" y="666" fill="#146d6e" font-size="17" font-weight="750" text-anchor="start">模块</text>
+<text x="1272" y="666" fill="#213b55" font-size="16" font-weight="650" text-anchor="start" font-family="monospace">agent/autonomy/classify.py</text>
+<line x1="1218" y1="683" x2="1738" y2="683" stroke="#d8e5f1" stroke-width="1.5"/>
+<text x="1218" y="708" fill="#4b6581" font-size="17" font-weight="650" text-anchor="start">产物</text>
+<text x="1272" y="708" fill="#146d6e" font-size="17" font-weight="650" text-anchor="start">interventions.jsonl</text>
+<rect x="45" y="738" width="1710" height="46" rx="7" fill="#e9f5f2" stroke="#c4e2db" stroke-width="1.5"/>
+<text x="63" y="768" fill="#146d6e" font-size="18" font-weight="750" text-anchor="start">平台只读导出</text>
+<text x="248" y="768" fill="#4b6581" font-size="17" font-weight="550" text-anchor="start">platform_adapter.py：tasks / task_events → 运行信息与观测；evidence / reports → 工件与结果。</text>
+<rect x="45" y="809" width="43" height="36" rx="7" fill="#173f70" stroke="#173f70" stroke-width="1.5"/>
+<text x="66.5" y="833" fill="#ffffff" font-size="18" font-weight="750" text-anchor="middle" font-family="monospace">03</text>
+<text x="100" y="834" fill="#173f70" font-size="25" font-weight="750" text-anchor="start">关联证据与独立复算</text>
+<text x="1755" y="834" fill="#4b6581" font-size="17" font-weight="500" text-anchor="end">检查来源与可追溯性，不让报告自述替代证据</text>
+<rect x="45" y="858" width="554" height="150" rx="10" fill="#f2f7fc" stroke="#cbdced" stroke-width="1.5"/>
+<text x="62" y="891" fill="#173f70" font-size="23" font-weight="750" text-anchor="start">提交运行结果</text>
+<text x="62" y="919" fill="#4b6581" font-size="18" font-weight="400" text-anchor="start">结果记录引用本次运行；错误引用不予采纳</text>
+<text x="62" y="950" fill="#146d6e" font-size="17" font-weight="750" text-anchor="start">模块</text>
+<text x="116" y="950" fill="#213b55" font-size="16" font-weight="650" text-anchor="start" font-family="monospace">RunPack · bridge.py</text>
+<line x1="62" y1="967" x2="582" y2="967" stroke="#d8e5f1" stroke-width="1.5"/>
+<text x="62" y="992" fill="#4b6581" font-size="17" font-weight="650" text-anchor="start">产物</text>
+<text x="116" y="992" fill="#146d6e" font-size="17" font-weight="650" text-anchor="start">result.json / 平台运行关联</text>
+<path d="M602 934 L618 934" fill="none" stroke="#173f70" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="623" y="858" width="554" height="150" rx="10" fill="#f2f7fc" stroke="#cbdced" stroke-width="1.5"/>
+<text x="640" y="891" fill="#173f70" font-size="23" font-weight="750" text-anchor="start">核对必需调用</text>
+<text x="640" y="919" fill="#4b6581" font-size="18" font-weight="400" text-anchor="start">若调用模型：按 run_id + call_id 匹配请求哈希</text>
+<text x="640" y="950" fill="#146d6e" font-size="17" font-weight="750" text-anchor="start">模块</text>
+<text x="694" y="950" fill="#213b55" font-size="16" font-weight="650" text-anchor="start" font-family="monospace">llm.ledger_check_required()</text>
+<line x1="640" y1="967" x2="1160" y2="967" stroke="#d8e5f1" stroke-width="1.5"/>
+<text x="640" y="992" fill="#4b6581" font-size="17" font-weight="650" text-anchor="start">产物</text>
+<text x="694" y="992" fill="#146d6e" font-size="17" font-weight="650" text-anchor="start">param_evidence（不改 verdict）</text>
+<path d="M1180 934 L1196 934" fill="none" stroke="#173f70" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="1201" y="858" width="554" height="150" rx="10" fill="#f2f7fc" stroke="#cbdced" stroke-width="1.5"/>
+<text x="1218" y="891" fill="#173f70" font-size="23" font-weight="750" text-anchor="start">独立验收</text>
+<text x="1218" y="919" fill="#4b6581" font-size="18" font-weight="400" text-anchor="start">比对预算、冻结输入、工件来源及保留预期</text>
+<text x="1218" y="950" fill="#146d6e" font-size="17" font-weight="750" text-anchor="start">模块</text>
+<text x="1272" y="950" fill="#213b55" font-size="16" font-weight="650" text-anchor="start" font-family="monospace">agent/autonomy/verify.py</text>
+<line x1="1218" y1="967" x2="1738" y2="967" stroke="#d8e5f1" stroke-width="1.5"/>
+<text x="1218" y="992" fill="#4b6581" font-size="17" font-weight="650" text-anchor="start">产物</text>
+<text x="1272" y="992" fill="#146d6e" font-size="17" font-weight="650" text-anchor="start">checks / reasons / verdict</text>
+<rect x="45" y="1022" width="1710" height="46" rx="7" fill="#fff6e8" stroke="#eed6b1" stroke-width="1.5"/>
+<text x="63" y="1052" fill="#895312" font-size="18" font-weight="750" text-anchor="start">证据拒收条件</text>
+<text x="248" y="1052" fill="#4b6581" font-size="17" font-weight="550" text-anchor="start">缺必需调用、跨运行引用、哈希不一致或状态不符：标注具体缺口，不记作通过。</text>
+<rect x="45" y="1092" width="43" height="36" rx="7" fill="#173f70" stroke="#173f70" stroke-width="1.5"/>
+<text x="66.5" y="1116" fill="#ffffff" font-size="18" font-weight="750" text-anchor="middle" font-family="monospace">04</text>
+<text x="100" y="1117" fill="#173f70" font-size="25" font-weight="750" text-anchor="start">分类归档与课程展示</text>
+<text x="1755" y="1117" fill="#4b6581" font-size="17" font-weight="500" text-anchor="end">分类、运行判定、课程计数各自独立</text>
+<rect x="45" y="1141" width="554" height="150" rx="10" fill="#ffffff" stroke="#cbdced" stroke-width="1.5"/>
+<text x="62" y="1174" fill="#173f70" font-size="23" font-weight="750" text-anchor="start">自主完成证据</text>
+<text x="62" y="1202" fill="#4b6581" font-size="18" font-weight="400" text-anchor="start">无关键人工介入；本次工件可复核</text>
+<text x="62" y="1233" fill="#146d6e" font-size="17" font-weight="750" text-anchor="start">模块</text>
+<text x="116" y="1233" fill="#213b55" font-size="16" font-weight="650" text-anchor="start" font-family="monospace">classify.py · verify.py</text>
+<line x1="62" y1="1250" x2="582" y2="1250" stroke="#d8e5f1" stroke-width="1.5"/>
+<text x="62" y="1275" fill="#4b6581" font-size="17" font-weight="650" text-anchor="start">产物</text>
+<text x="116" y="1275" fill="#146d6e" font-size="17" font-weight="650" text-anchor="start">agent_autonomous + 独立判定</text>
+<rect x="623" y="1141" width="554" height="150" rx="10" fill="#ffffff" stroke="#cbdced" stroke-width="1.5"/>
+<text x="640" y="1174" fill="#173f70" font-size="23" font-weight="750" text-anchor="start">人工辅助或基线</text>
+<text x="640" y="1202" fill="#4b6581" font-size="18" font-weight="400" text-anchor="start">有介入则注明贡献；没有工件不能声称完成</text>
+<text x="640" y="1233" fill="#146d6e" font-size="17" font-weight="750" text-anchor="start">模块</text>
+<text x="694" y="1233" fill="#213b55" font-size="16" font-weight="650" text-anchor="start" font-family="monospace">classify.py</text>
+<line x1="640" y1="1250" x2="1160" y2="1250" stroke="#d8e5f1" stroke-width="1.5"/>
+<text x="640" y="1275" fill="#4b6581" font-size="17" font-weight="650" text-anchor="start">产物</text>
+<text x="694" y="1275" fill="#146d6e" font-size="17" font-weight="650" text-anchor="start">agent_assisted / manual_baseline</text>
+<rect x="1201" y="1141" width="554" height="150" rx="10" fill="#ffffff" stroke="#cbdced" stroke-width="1.5"/>
+<text x="1218" y="1174" fill="#173f70" font-size="23" font-weight="750" text-anchor="start">失败、未知或证据不足</text>
+<text x="1218" y="1202" fill="#4b6581" font-size="18" font-weight="400" text-anchor="start">保留失败和不可观测项，不生成通过结论</text>
+<text x="1218" y="1233" fill="#146d6e" font-size="17" font-weight="750" text-anchor="start">模块</text>
+<text x="1272" y="1233" fill="#213b55" font-size="16" font-weight="650" text-anchor="start" font-family="monospace">verify.py · dashboard.js</text>
+<line x1="1218" y1="1250" x2="1738" y2="1250" stroke="#d8e5f1" stroke-width="1.5"/>
+<text x="1218" y="1275" fill="#4b6581" font-size="17" font-weight="650" text-anchor="start">产物</text>
+<text x="1272" y="1275" fill="#146d6e" font-size="17" font-weight="650" text-anchor="start">fail / incomplete；不自动计入</text>
+<line x1="45" y1="1321" x2="1755" y2="1321" stroke="#cbdced" stroke-width="1.5"/>
+<text x="46" y="1357" fill="#4b6581" font-size="18" font-weight="400" text-anchor="start">范围：本图用于无害任务的自主能力与证据审计；通过本流程不等于课程认定或严格 V2 可交付。</text>
+<text x="1754" y="1357" fill="#173f70" font-size="18" font-weight="700" text-anchor="end">输入  →  节点  →  工件  →  判定</text>
+</g></svg>

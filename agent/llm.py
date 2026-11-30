@@ -219,10 +219,21 @@ def ledger_check_required(run_id: str, stage: str, required: list) -> dict:
     any_run = {str(r.get("call_id") or "") for r in rows}
 
     missing, foreign, mismatch, wrong_state = [], [], [], []
-    checked = 0
+    missing_id, missing_hash, duplicate_refs = [], [], []
+    checked, seen_ids = 0, {}
     for item in required or ():
         cid = str((item or {}).get("call_id") or "")
         if not cid:
+            # 缺调用 ID：无法与账本唯一对应，直接判不完整（不得跳过）
+            missing_id.append({"index": checked, "item": item})
+            checked += 1
+            continue
+        expected = str((item or {}).get("request_sha256") or "")
+        if not expected:
+            missing_hash.append(cid)
+        seen_ids[cid] = seen_ids.get(cid, 0) + 1
+        if seen_ids[cid] > 1:
+            duplicate_refs.append(cid)
             continue
         checked += 1
         row = by_id.get(cid)
@@ -233,12 +244,14 @@ def ledger_check_required(run_id: str, stage: str, required: list) -> dict:
             wrong_state.append({"call_id": cid,
                                 "call_state": row.get("call_state")})
             continue
-        expected = str((item or {}).get("request_sha256") or "")
         got = str(row.get("request_sha256") or "")
-        if (expected and got != expected) or not got:
+        if expected and got != expected:
             mismatch.append({"call_id": cid, "expected": expected, "actual": got})
+        elif not got:
+            mismatch.append({"call_id": cid, "expected": expected, "actual": ""})
 
-    problems = bool(missing or foreign or mismatch or wrong_state or bad_lines)
+    problems = bool(missing or foreign or mismatch or wrong_state or bad_lines
+                    or missing_id or missing_hash or duplicate_refs)
     if not required:
         status, reason = "incomplete", "no_required_calls_declared"
     elif problems:
@@ -248,6 +261,8 @@ def ledger_check_required(run_id: str, stage: str, required: list) -> dict:
     return {"status": status, "reason": reason, "checked": checked,
             "missing": missing, "foreign": foreign,
             "hash_mismatch": mismatch, "wrong_state": wrong_state,
+            "missing_id": missing_id, "missing_hash": missing_hash,
+            "duplicate_refs": duplicate_refs,
             "rows": len(scoped), "refused": sum(
                 1 for r in scoped if r.get("call_state") == "refused_before_send"),
             "enabled": True, "path": str(path)}

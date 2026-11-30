@@ -2058,6 +2058,24 @@ class VerifyStage(Stage):
         缺证据只让报告写"参数证据不完整"，不让 verify 变 fail。
         """
         from .. import llm as llm_mod
+        if not required_calls:
+            # 账本未启用 -> not_recorded；启用了却没有声明必需调用 -> incomplete。
+            # 两种情况都不允许退回到"有行就算齐"的旧汇总。
+            if llm_mod.ledger_path() is None:
+                return {"status": "not_recorded", "reason": "ledger_disabled",
+                        "checked": 0, "missing": [], "foreign": [],
+                        "hash_mismatch": [], "wrong_state": [],
+                        "missing_id": [], "missing_hash": [], "duplicate_refs": [],
+                        "loop_rounds": int(loop_rounds),
+                        "call_key_prefix": "%s::" % self.run_id,
+                        "note": "参数证据只描述可追溯性，不改变漏洞判定"}
+            return {"status": "incomplete", "reason": "no_required_calls_declared",
+                    "checked": 0, "missing": [], "foreign": [],
+                    "hash_mismatch": [], "wrong_state": [],
+                    "missing_id": [], "missing_hash": [], "duplicate_refs": [],
+                    "loop_rounds": int(loop_rounds),
+                    "call_key_prefix": "%s::" % self.run_id,
+                    "note": "参数证据只描述可追溯性，不改变漏洞判定"}
         if required_calls:
             checked = llm_mod.ledger_check_required(
                 self.run_id, self.name, list(required_calls))

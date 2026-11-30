@@ -379,6 +379,8 @@ class PlatformStore:
         self.conn.executescript(SCHEMA_P4)   # V3 P3：campaign_jobs + late 归档
         self.conn.executescript(SCHEMA_W3)   # V3 W3：review_items + 交接定性
         self.conn.executescript(SCHEMA_W5)   # 隔离验收：平台侧记录（只增不改）
+        _ensure_columns(self.conn, "task_evidence",
+                        {"producer": "TEXT NOT NULL DEFAULT 'unknown'"})
         _ensure_columns(self.conn, "candidates", CANDIDATE_COLUMNS)
         _ensure_columns(self.conn, "reviews", REVIEW_COLUMNS)
         self.conn.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
@@ -514,19 +516,21 @@ class PlatformStore:
 
     # ---- evidence refs ----
     def add_evidence(self, task_id: str, sha256: str, size: int, path: str,
-                     kind: str, source_stage: str = "") -> None:
+                     kind: str, source_stage: str = "",
+                     producer: str = "agent") -> None:
         ts = now()
         self.conn.execute(
             "INSERT OR IGNORE INTO evidence(sha256,size,path,created_at) VALUES(?,?,?,?)",
             (sha256, size, path, ts))
         self.conn.execute(
-            "INSERT OR IGNORE INTO task_evidence(task_id,sha256,kind,source_stage,created_at) "
-            "VALUES(?,?,?,?,?)", (task_id, sha256, kind, source_stage, ts))
+            "INSERT OR IGNORE INTO task_evidence(task_id,sha256,kind,source_stage,"
+            "created_at,producer) VALUES(?,?,?,?,?,?)",
+            (task_id, sha256, kind, source_stage, ts, producer))
         self.conn.commit()
 
     def list_evidence(self, task_id: str) -> list[dict]:
         rows = self.conn.execute(
-            "SELECT e.sha256,e.size,e.path,te.kind,te.source_stage,te.created_at "
+            "SELECT e.sha256,e.size,e.path,te.kind,te.source_stage,te.created_at,te.producer "
             "FROM task_evidence te JOIN evidence e ON e.sha256=te.sha256 "
             "WHERE te.task_id=? ORDER BY te.created_at, te.kind", (task_id,)).fetchall()
         return [dict(r) for r in rows]

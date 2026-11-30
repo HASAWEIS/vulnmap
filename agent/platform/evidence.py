@@ -21,19 +21,21 @@ class EvidenceStore:
         self.root.mkdir(parents=True, exist_ok=True)
 
     def put_bytes(self, task_id: str, kind: str, data: bytes,
-                  source_stage: str = "") -> EvidenceRef:
+                  source_stage: str = "", producer: str = "agent") -> EvidenceRef:
         digest = sha256(data).hexdigest()
         path = self.root / digest
         if not path.exists():
             path.write_bytes(data)
         self.store.add_evidence(task_id, digest, len(data), str(path),
-                                kind=kind, source_stage=source_stage)
+                                kind=kind, source_stage=source_stage,
+                                producer=producer)
         return EvidenceRef(digest, len(data), str(path), kind)
 
     def put_file(self, task_id: str, kind: str, src: Path | str,
-                 source_stage: str = "") -> EvidenceRef:
+                 source_stage: str = "", producer: str = "agent") -> EvidenceRef:
         src = Path(src)
-        return self.put_bytes(task_id, kind, src.read_bytes(), source_stage)
+        return self.put_bytes(task_id, kind, src.read_bytes(), source_stage,
+                              producer=producer)
 
     def verify(self, ref: EvidenceRef) -> bool:
         p = Path(ref.path)
