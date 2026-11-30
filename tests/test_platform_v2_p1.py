@@ -72,12 +72,12 @@ def test_fixture_program_index_contract():
     assert doc["entry_points"][0]["file"] == "vuln_parser.c"
 
     callees = {s["callee"] for s in doc["call_sites"]}
-    assert {"memcpy", "malloc", "fread"} <= callees
-    assert doc["coverage"]["planned"] == len(doc["call_sites"]) == 4
+    assert {"memcpy", "malloc", "fread", "memcmp"} <= callees
+    assert doc["coverage"]["planned"] == len(doc["call_sites"]) == 5  # v2 表：memcmp 入表，fixture 台账 4 → 5（见 docs/CALLSITES-V2.md）
     assert doc["coverage"]["covered"] == 0
     assert doc["coverage"]["status"] == "partial"
     assert doc["counts"] == {"entry_points": 1, "functions": 3,
-                             "call_sites": 4, "anchors": 0}
+                             "call_sites": 5, "anchors": 0}
     assert len(doc["sha256"]) == 64 and doc["sha256"] == index.sha256
 
     # 反序列化后哈希不变（内容寻址可复算）
@@ -278,8 +278,8 @@ def test_cli_understand_hypotheses_end_to_end(tmp_path):
     assert p.returncode == 0, p.stderr
     understood = json.loads(p.stdout)
     assert understood["state"] == "UNDERSTANDING"
-    assert understood["coverage"]["planned"] == 4
-    assert understood["counts"]["call_sites"] == 4
+    assert understood["coverage"]["planned"] == 5  # v2 表：memcmp 入表，fixture 台账 4 → 5（见 docs/CALLSITES-V2.md）
+    assert understood["counts"]["call_sites"] == 5  # v2 表：memcmp 入表，fixture 台账 4 → 5（见 docs/CALLSITES-V2.md）
     assert len(understood["sha256"]) == 64
 
     p = _run("--db", str(db), "hypotheses", "fx-cli")
@@ -296,7 +296,7 @@ def test_cli_understand_hypotheses_end_to_end(tmp_path):
     assert status["replay"]["state"] == "HYPOTHESES"
     assert [t["to"] for t in status["replay"]["transitions"]] == [
         "PREFLIGHT", "READY", "UNDERSTANDING", "HYPOTHESES"]
-    assert status["program_index"]["call_sites"] == 4
+    assert status["program_index"]["call_sites"] == 5  # v2 表：memcmp 入表，fixture 台账 4 → 5（见 docs/CALLSITES-V2.md）
     assert status["hypotheses"] == proposed["count"]
 
     p = _run("--db", str(db), "events", "fx-cli")
@@ -308,7 +308,7 @@ def test_cli_understand_hypotheses_end_to_end(tmp_path):
     assert types.index("program.indexed") < types.index("hypothesis.proposed")
     indexed = events[types.index("program.indexed")]
     assert indexed["payload"]["sha256"] == understood["sha256"]
-    assert indexed["payload"]["coverage"]["planned"] == 4
+    assert indexed["payload"]["coverage"]["planned"] == 5  # v2 表：memcmp 入表，fixture 台账 4 → 5（见 docs/CALLSITES-V2.md）
     proposed_event = events[types.index("hypothesis.proposed")]
     assert proposed_event["payload"]["count"] == proposed["count"]
     assert proposed_event["payload"]["max"] == MAX_HYPOTHESES
@@ -374,7 +374,7 @@ def test_p1_event_replay_is_stable(tmp_path):
 
     events = bus.list("replay-1")
     payloads = {e["event_type"]: e["payload"] for e in events}
-    assert payloads["program.indexed"]["call_sites"] == 4
+    assert payloads["program.indexed"]["call_sites"] == 5  # v2 表：memcmp 入表，fixture 台账 4 → 5（见 docs/CALLSITES-V2.md）
     assert payloads["hypothesis.proposed"]["count"] == hyp["count"]
     assert len(store.list_hypotheses("replay-1")) == hyp["count"]
 

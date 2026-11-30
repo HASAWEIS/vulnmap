@@ -473,7 +473,7 @@ def test_cli_run_kind_static_end_to_end(tmp_path):
         proc = _cli(db, *step)
         assert proc.returncode == 0, proc.stderr or proc.stdout
 
-    proc = _cli(db, "run", "cli-static", "--kind", "static",
+    proc = _cli(db, "run", "cli-static", "--no-research", "--kind", "static",
                 "--workdir", str(tmp_path / "work"),
                 "--evidence-root", str(tmp_path / "evidence"))
     assert proc.returncode == 0, proc.stderr or proc.stdout
@@ -484,7 +484,7 @@ def test_cli_run_kind_static_end_to_end(tmp_path):
     assert "confirmed" not in proc.stdout.lower()
 
     # 未知 kind 在参数层就被拒（不静默执行别的抓执行方式）
-    bad = _cli(db, "run", "cli-static", "--kind", "container")
+    bad = _cli(db, "run", "cli-static", "--no-research", "--kind", "container")
     assert bad.returncode != 0
     assert "invalid choice" in (bad.stderr or "")
 
@@ -509,7 +509,7 @@ def test_cli_run_kind_dynamic_end_to_end(tmp_path, http_service):
             planned = json.loads(proc.stdout)
     assert planned["plan"]["kind"] == "dynamic"
 
-    proc = _cli(db, "run", "cli-dynamic", "--kind", "dynamic",
+    proc = _cli(db, "run", "cli-dynamic", "--no-research", "--kind", "dynamic",
                 "--workdir", str(tmp_path / "work"),
                 "--evidence-root", str(tmp_path / "evidence"))
     assert proc.returncode == 0, proc.stderr or proc.stdout

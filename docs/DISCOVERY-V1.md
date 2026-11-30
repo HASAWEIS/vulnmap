@@ -42,7 +42,8 @@ D5 campaign     ranked vs random、种子 A/B       → eval.* / ab.*
 
 ### D1 `callsites.py`
 
-危险函数表与权重是固定契约：
+危险函数表与权重是固定契约（**v1 历史口径**；当前实现已是 v2，
+见 [`CALLSITES-V2.md`](CALLSITES-V2.md)：30 个函数 + 非函数型写点 + 单一权威表）：
 
 | 类别 | 函数 | 权重 |
 |---|---|---:|
@@ -52,11 +53,18 @@ D5 campaign     ranked vs random、种子 A/B       → eval.* / ab.*
 | alloc | malloc / realloc | 1 |
 | input | read / fread / recv | 2 |
 
+> v2 变更摘要：`memset` 入表（CG-02 的根因帧）、新增 `calloc/strncpy/strncat/memcmp/
+> memchr/sscanf/vsnprintf/strdup/alloca/recvfrom/gets`、新增数组下标写与指针算术写、
+> `agent.stages.locate` 与 `program._sites_from` 共用同一张表。
+> 回归：`max_sites=8` 命中 8→8（名额吃掉收益），`max_sites=12` 命中 8→11。
+
 - `score = 权重 × (可达?2:1) × (参数可控?2:1)`；
 - 可达：从 `main` 出发的近似调用图 BFS（函数体内“名字 + (”即认为有边）；
 - 可控：实参词元命中 `data/buf/input/len/size/n/p/src`；
-- 台账字段：`function/file/line/callee/category/args/controlled/reachable/score/status(unanalyzed)`；
-- 覆盖率台账恒有 `planned / covered / uncovered / status(complete|partial)`，报告同时给出三者。
+- 台账字段：`function/file/line/callee/category/args/controlled/reachable/score/cwe/status(unanalyzed)`；
+  v2 的写点另带 `owner_unknown`（函数归属失败但行号可信）；
+- 覆盖率台账恒有 `planned / covered / uncovered / status(complete|partial)`，报告同时给出三者；
+  v2 另带 `table_version` / `categories`（按类别计数）/ `write_truncated`；
 
 ### D1.5 `agents.py`
 

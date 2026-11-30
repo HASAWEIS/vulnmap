@@ -552,8 +552,13 @@ def _sites_from(texts: dict[str, str]) -> list[dict]:
                     "controlled": controlled,
                     "reachable": reach,
                     "score": weight * (2 if reach else 1) * (2 if controlled else 1),
+                    "cwe": d1.cwe_of(callee),
                     "status": "unanalyzed",
                 })
+    # v2：非函数型写点（数组下标写 / 指针算术写），与 Discovery 共用同一实现
+    for rel, text in texts.items():
+        clean = d0._strip_comments(text)
+        sites.extend(d1.write_sites(rel, text, clean, spans_by_file[rel], reachable))
     sites.sort(key=lambda s: (-s["score"], s["file"], s["line"], s["callee"]))
     for i, site in enumerate(sites):
         site["id"] = f"{site['file']}:{site['line']}:{site['callee']}#{i}"

@@ -12,7 +12,7 @@ P3.7：replay 执行链路 —— 旧 PoC + 旧日志重放（`run --kind replay
 P3.8：`verify --execute --auto` 从 task metadata / workspace `task.json` 自动生成
       runner spec；`smoke` 对 CG-01 / EG-02 / VG-01 做 dry-run 并如实报告本机缺口
       （没有镜像/服务就是 needs_evidence，不写验证记录）。
-V3-P2C：`run --research` 把 PLANNED 任务交给 `ResearchController`（观察→诊断→
+V3（默认）：`run` 把 PLANNED 任务交给 `ResearchController`（观察→诊断→
       改副本→真构建/冒烟→短切片执行→停止），状态按控制器结果映射，
       产物是 `research.json` + 事件；不写裁决（详见 docs/V3-P2C-RESEARCH-CLI.md）。
 V3-P4a：`research-status` / `research-events` 只读消费同一份 `research.json` 与
@@ -1292,9 +1292,12 @@ def build_parser() -> argparse.ArgumentParser:
     rn.add_argument("--evidence-root", default="",
                     help="内容寻址证据目录（默认 <db 目录>/evidence）")
     # ---- V3-P2C：研究循环（PLANNED → ResearchController → 映射终态）
-    rn.add_argument("--research", action="store_true",
-                    help="走研究循环（ResearchController：观察→诊断→改副本→构建/冒烟→"
-                         "执行→停止），不再单次 run_execution；--kind/--replay-cmd 不参与")
+    # V3 已是默认：run 走 ResearchController（观察→诊断→改副本→构建/冒烟→执行→停止），
+    # 需要 V2 单次执行时显式 --no-research。
+    rn.add_argument("--research", dest="research", action="store_true", default=True,
+                    help="走研究循环（V3，默认）；观察→诊断→改副本→构建/冒烟→执行→停止")
+    rn.add_argument("--no-research", dest="research", action="store_false",
+                    help="回到 V2 单次执行（run_execution）；--kind/--replay-cmd 只在该模式生效")
     rn.add_argument("--max-rounds", type=int, default=0,
                     help="研究循环最多轮数（0=默认 6）")
     rn.add_argument("--campaign", default="",

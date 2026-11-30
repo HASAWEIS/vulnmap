@@ -33,11 +33,25 @@ REGEX_CRASH = re.compile(r"(heap-buffer-overflow|stack-buffer-overflow|use-after
 REGEX_SIZE = re.compile(r"size (\d+)")
 REGEX_BOUNDARY = re.compile(r"(not (?:checked|validated)|fixed[- ]size|without.{0,20}length|"
                             r"buffer.{0,30}(?:large|enough))", re.I)
+#: 危险符号的唯一权威表在 `agent.rules.dangerous`（v2）；本阶段只做子集视图，
+#: 权重取表值（本阶段只用 [1]=CWE），CWE 也从表取，避免两处口径漂移。
+from ..rules.dangerous import CWE_OF as _CWE_OF  # noqa: E402
+from ..rules.dangerous import DANGEROUS as _DANGEROUS  # noqa: E402
+
 MEM_SINKS = {
-    "memcpy": (2, "CWE-121"), "memmove": (2, "CWE-121"), "strcpy": (1, "CWE-121"),
-    "strcat": (1, "CWE-121"), "sprintf": (1, "CWE-121"), "gets": (0, "CWE-121"),
-    "sscanf": (1, "CWE-121"), "alloca": (0, "CWE-121"),
+    name: (_DANGEROUS[name][1], _CWE_OF.get(name, "CWE-121"))
+    for name in ("memcpy", "memmove", "strcpy", "strcat", "sprintf", "gets",
+                 "sscanf", "alloca", "memset", "vsnprintf", "calloc", "strncpy")
+    if name in _DANGEROUS
 }
+
+#: 单行里的危险调用（v2 全表，长名优先，避免 `strn` 先匹配 `strncpy`）
+DANGER_SYMBOLS = tuple(sorted(_DANGEROUS, key=len, reverse=True))
+DANGER_RE = re.compile(r"\b(" + "|".join(DANGER_SYMBOLS) + r")\s*\(")
+
+#: 函数体内优先取的 sink 顺序（长度可被外部控制的写优先）
+PREFERRED_SINKS = ("memcpy", "memmove", "memset", "strcpy", "strcat",
+                   "sprintf", "snprintf", "vsnprintf", "strncpy", "strncat")
 
 
 class LocateStage(Stage):
@@ -407,7 +421,7 @@ class LocateStage(Stage):
                                                 before=12, after=12)
                     chunks.append(f"--- {sink['file']} (around line {sink['line']}) ---\n{window}")
         if not chunks:
-            for hit in binscan.grep(src, r"\b(memcpy|memmove|strcpy|strcat|sprintf|memset)\s*\(",
+            for hit in binscan.grep(src, DANGER_RE.pattern,
                                     limit=5, stage=self.name):
                 chunks.append(f"--- {hit['file']}:{hit['line']} ---\n{hit['text']}")
         return "\n\n".join(chunks)[:6000] or "(no source evidence available)"
@@ -705,8 +719,9 @@ class LocateStage(Stage):
         except OSError:
             return enclose[0] if enclose else ""
         if 1 <= line <= len(lines):
-            m = re.search(r"\b(memcpy|memmove|strcpy|strcat|sprintf|memset|sscanf|"
-                          r"gets|alloca|XRESIZEVEC)\s*\(", lines[line - 1])
+            m = DANGER_RE.search(lines[line - 1])
+            if not m:
+                m = re.search(r"\bXRESIZEVEC\s*\(", lines[line - 1])
             if m:
                 return m.group(1)
         return enclose[0] if enclose else ""
@@ -965,7 +980,7 @@ class LocateStage(Stage):
             lines = binscan.read_lines(path)
         except OSError:
             return None
-        danger = re.compile(r"\b(memcpy|memmove|strcpy|strcat|sprintf|memset|sscanf)\s*\(")
+        danger = DANGER_RE
         # 先看 ASAN 行本身（构建版行号可能与源码有偏移，允许 ±6 行窗口）
         for delta in (0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6):
             idx = asan_line - 1 + delta
@@ -994,7 +1009,7 @@ class LocateStage(Stage):
             line = lines[i]
             if line.startswith("}") and i > def_line + 5:
                 break
-            for sym in ("memcpy", "memmove", "strcpy", "sprintf"):
+            for sym in PREFERRED_SINKS:
                 if re.search(r"\b" + sym + r"\s*\(", line):
                     target = (i, sym, line)
                     break

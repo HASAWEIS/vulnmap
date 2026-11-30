@@ -309,7 +309,7 @@ def test_cli_plan_run_candidates_fixture(tmp_path):
     assert planned["state"] == "PLANNED"
     assert planned["plan"]["kind"] == "fuzz"
 
-    proc = _run("--db", str(db), "run", "fx-p2", "--seconds", "1",
+    proc = _run("--db", str(db), "run", "fx-p2", "--no-research", "--seconds", "1",
                 "--workers", "1", "--timeout", "2",
                 "--workdir", str(work), "--evidence-root", str(evidence))
     assert proc.returncode == 0, proc.stderr
@@ -405,7 +405,7 @@ def test_run_no_crash_enters_no_repro(tmp_path):
     assert proc.returncode == 0, proc.stderr
     assert json.loads(proc.stdout)["plan"]["kind"] == "fuzz"
 
-    proc = _run("--db", str(db), "run", "clean-p2", "--seconds", "1",
+    proc = _run("--db", str(db), "run", "clean-p2", "--no-research", "--seconds", "1",
                 "--workers", "1", "--workdir", str(tmp_path / "work"),
                 "--evidence-root", str(tmp_path / "evidence"))
     assert proc.returncode == 0, proc.stderr
@@ -436,7 +436,7 @@ def test_run_requires_plan_and_plan_requires_hypotheses(tmp_path):
     db = tmp_path / "order.db"
     _submit_through_hypotheses(db, FIXTURE, "order1")
 
-    proc = _run("--db", str(db), "run", "order1", "--seconds", "1")
+    proc = _run("--db", str(db), "run", "order1", "--no-research", "--seconds", "1")
     assert proc.returncode == 2
     assert "requires PLANNED" in proc.stderr
     assert json.loads(_run("--db", str(db), "status", "order1").stdout)[
@@ -467,7 +467,7 @@ def test_build_failure_marks_failed_and_keeps_state(tmp_path):
     _submit_through_hypotheses(db, target, "bad-p2")
     assert _run("--db", str(db), "plan", "bad-p2").returncode == 0
 
-    proc = _run("--db", str(db), "run", "bad-p2", "--seconds", "1",
+    proc = _run("--db", str(db), "run", "bad-p2", "--no-research", "--seconds", "1",
                 "--workers", "1", "--workdir", str(tmp_path / "work"),
                 "--evidence-root", str(tmp_path / "evidence"))
     assert proc.returncode == 2

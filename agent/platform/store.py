@@ -493,8 +493,108 @@ class PlatformStore:
         return self.get_task(task_id)
 
     # ---- events ----
+    @staticmethod
+    def _execution_review_advice(payload: dict) -> dict:
+        """Summarize recorded results for review only; never dispatch work."""
+        outcome = payload.get("outcome")
+        fuzz = payload.get("fuzz")
+        trials = fuzz.get("execs") if isinstance(fuzz, dict) else None
+        if type(trials) is not int or trials < 0:
+            trials = None
+        if outcome in ("cancelled", "budget_exceeded", "budget_stopped", "terminated"):
+            code, note = "review_interruption", "核对停止原因；中止不是阴性结果。"
+        elif outcome in ("failed", "blocked", "timeout") or payload.get("error"):
+            code, note = "review_execution_status", "复核执行状态与错误记录。"
+        elif outcome == "candidate":
+            code, note = "review_candidate", "检查已有候选证据；候选不等于确认。"
+        elif outcome == "no_repro" and trials == 0:
+            code, note = "review_execution_status", "没有记录到试验；不能判为未命中。"
+        elif outcome == "no_repro" and trials is not None:
+            code, note = "review_no_signal", "本轮未观察到可复现信号；不代表不存在问题。"
+        else:
+            code, note = "review_missing_evidence", "核对已有执行记录；不足时保留未知。"
+        return {
+            "schema": "platform.execution_review_advice.v1",
+            "mode": "advisory_only",
+            "code": code,
+            "note": note,
+            "trials": trials,
+            "auto_execute": False,
+            "execution_requires_separate_confirmation": True,
+        }
+
+    @staticmethod
+    def _review_agent_advice(advice: dict) -> dict:
+        """Use an optional dedicated model to prioritize read-only evidence review."""
+        import os
+        from urllib.parse import urlsplit
+        from .. import llm
+
+        result = {**advice, "analysis_source": "rules", "agent_status": "not_configured"}
+        base = os.environ.get("VULNMAP_REVIEW_LLM_BASE_URL", "").strip()
+        model = os.environ.get("VULNMAP_REVIEW_LLM_MODEL", "").strip()
+        key = os.environ.get("VULNMAP_REVIEW_LLM_API_KEY", "").strip()
+        if not (base and model and key):
+            return result
+        try:
+            url = urlsplit(base)
+            if (url.scheme != "https" or not url.hostname or url.username or
+                    url.password or url.query or url.fragment):
+                return {**result, "agent_status": "invalid_configuration"}
+        except ValueError:
+            return {**result, "agent_status": "invalid_configuration"}
+
+        # No target content, artifact paths or commands are sent or accepted.
+        focus = {
+            "review_interruption": {
+                "stop_reason": "重点核对终止原因，不把停止当作阴性。",
+                "missing_records": "说明已有终止记录是否足以解释本轮。"},
+            "review_execution_status": {
+                "execution_status": "重点核对执行状态和已有错误记录。",
+                "missing_records": "说明是否有有效试验记录。"},
+            "review_candidate": {
+                "candidate_evidence": "重点核对已有候选证据；候选不等于确认。",
+                "evidence_limits": "明确目前的证据局限，不直接确认。"},
+            "review_no_signal": {
+                "coverage_limits": "说明覆盖观测有限，未观察到信号不证明安全。",
+                "observation_scope": "说明未观察到信号的结论仅适用于本轮。"},
+            "review_missing_evidence": {
+                "missing_records": "标明缺失的执行记录。",
+                "evidence_limits": "保留未知，不把缺证据推断为阴性。"},
+        }[advice["code"]]
+        trials = advice["trials"]
+        facts = {"observed": {"classification": advice["code"],
+                              "trials": "unknown" if trials is None else
+                              ("zero" if trials == 0 else "positive")},
+                 "permitted_focus": list(focus)}
+        try:
+            reply = llm.call_json(
+                llm.LlmConfig(base_url=base, model=model, api_key=key,
+                              timeout_seconds=5, max_tokens=96, max_retries=0),
+                system=("你只负责解释现有执行记录的证据局限。根据 observed 从 "
+                        "permitted_focus 选择复盘重点；只返回 JSON，唯一字段 focus。"
+                        "不要发出指令、生成测试输入或更改判定。"),
+                user=json.dumps(facts, ensure_ascii=False),
+                prompt_version="platform-review-advice-v1",
+            )
+        except Exception:
+            return {**result, "agent_status": "unavailable"}
+        if not reply.ok:
+            return {**result, "agent_status": "unavailable"}
+        choice = reply.parsed
+        if (not isinstance(choice, dict) or set(choice) != {"focus"} or
+                not isinstance(choice["focus"], str) or choice["focus"] not in focus):
+            return {**result, "agent_status": "invalid_output"}
+        selected = choice["focus"]
+        return {**result, "analysis_source": "model", "agent_status": "ok",
+                "focus": selected, "note": focus[selected]}
+
     def append_event(self, task_id: str, event_type: str, stage: str = "",
                      payload: dict | None = None) -> int:
+        payload = dict(payload or {})
+        if event_type == "exec.finished":
+            payload["review_advice"] = self._review_agent_advice(
+                self._execution_review_advice(payload))
         cur = self.conn.execute(
             "INSERT INTO task_events(task_id,ts,event_type,stage,payload_json) "
             "VALUES(?,?,?,?,?)",

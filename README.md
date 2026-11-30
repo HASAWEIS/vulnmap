@@ -152,14 +152,14 @@ python3 bin/platform.py --db .platform/platform.db preflight cg01
 python3 bin/platform.py --db .platform/platform.db understand cg01
 python3 bin/platform.py --db .platform/platform.db hypotheses cg01
 python3 bin/platform.py --db .platform/platform.db plan cg01
-python3 bin/platform.py --db .platform/platform.db run cg01 --seconds 5
+python3 bin/platform.py --db .platform/platform.db run cg01 --no-research --seconds 5   # V2 单次执行
 python3 bin/platform.py --db .platform/platform.db candidates cg01
 ```
 
 研究模式（慢循环）：
 
 ```bash
-python3 bin/platform.py --db .platform/platform.db run cg01 --research --max-rounds 2
+python3 bin/platform.py --db .platform/platform.db run cg01 --max-rounds 2   # V3 默认
 python3 bin/platform.py --db .platform/platform.db research-status cg01
 ```
 

@@ -507,7 +507,7 @@ def test_cli_understand_unpacks_and_run_replay_end_to_end(tmp_path):
     planned = json.loads(step("plan", "p37-cli").stdout)
     assert planned["plan"]["kind"] == "replay"
 
-    proc = step("run", "p37-cli", "--kind", "replay",
+    proc = step("run", "p37-cli", "--no-research", "--kind", "replay",
                 "--replay-cmd", _driver(tmp_path),
                 "--workdir", str(tmp_path / "work"),
                 "--evidence-root", str(tmp_path / "evidence"))

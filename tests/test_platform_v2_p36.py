@@ -541,7 +541,7 @@ def test_cli_run_terminates_on_budget_execs(tmp_path):
         assert proc.returncode in (0, 1), proc.stderr
         assert "failed" not in proc.stderr, proc.stderr
 
-    proc = _run_cli("--db", str(db), "run", "cli-run-p36",
+    proc = _run_cli("--db", str(db), "run", "cli-run-p36", "--no-research",
                     "--seconds", "1", "--evidence-root", str(evidence),
                     "--workdir", str(tmp_path / "work"))
     assert proc.returncode == 3, (proc.returncode, proc.stderr, proc.stdout)

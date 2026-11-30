@@ -16,7 +16,7 @@ const percent = (a,b) => b ? Math.round(a/b*100) : 0;
 const diagrams = [
   ['架构图','系统分层与执行底座','assets/architecture-v1.png'],
   ['技术路线图','任务与证据如何流转','assets/roadmap-v1.png'],
-  ['自主运行与证据验收流程图','任务准入、受控运行、对账与分类归档','diagrams/autonomy-evidence-flow-v3.svg']
+  ['V3 自主实验全流程','危险调用线索、Fuzz、V3 实验编排与证据归档','diagrams/v3-experiment-flow.png']
 ];
 
 /* COURSE-METRICS:BEGIN — 由 course_metrics_snapshot.py 生成，勿手改；数值来自 recompute 产物 */

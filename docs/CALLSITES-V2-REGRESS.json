@@ -1,0 +1,1216 @@
+{
+  "summary": {
+    "max_sites": 8,
+    "cases": 47,
+    "v1_exact": 8,
+    "v2_exact": 9,
+    "v1_any": 8,
+    "v2_any": 9,
+    "planned_v1": 378,
+    "planned_v2": 1714
+  },
+  "rows": [
+    {
+      "case": "fixture",
+      "sink": "vuln_parser.c:16",
+      "truth": 16,
+      "v1": [
+        "16:memcpy",
+        "26:memcpy",
+        "36:fread",
+        "14:malloc"
+      ],
+      "v2": [
+        "16:memcpy",
+        "26:memcpy",
+        "36:fread",
+        "14:malloc",
+        "38:memcmp"
+      ],
+      "v1_hit": "exact",
+      "v2_hit": "exact",
+      "planned": [
+        4,
+        5
+      ]
+    },
+    {
+      "case": "CG-01-arvo-44034",
+      "sink": "pdf_font.c:332",
+      "truth": 332,
+      "v1": [
+        "191:memcpy",
+        "193:memcpy",
+        "227:memcpy",
+        "241:memcpy",
+        "261:memcpy",
+        "302:memcpy",
+        "332:memcpy",
+        "554:memcpy"
+      ],
+      "v2": [
+        "191:memcpy",
+        "193:memcpy",
+        "227:memcpy",
+        "128:[]=",
+        "241:memcpy",
+        "261:memcpy",
+        "302:memcpy",
+        "332:memcpy"
+      ],
+      "v1_hit": "exact",
+      "v2_hit": "exact",
+      "planned": [
+        18,
+        63
+      ]
+    },
+    {
+      "case": "CG-02-arvo-47101",
+      "sink": "dwarf2dbg.c:693",
+      "truth": 693,
+      "v1": [
+        "2094:memcpy",
+        "2172:memcpy",
+        "2276:memcpy",
+        "2802:memcpy",
+        "2805:memcpy",
+        "2811:memcpy",
+        "2818:memcpy",
+        "2825:memcpy"
+      ],
+      "v2": [
+        "2094:memcpy",
+        "2172:memcpy",
+        "2276:memcpy",
+        "578:sprintf",
+        "259:memset",
+        "842:memcmp",
+        "2802:memcpy",
+        "2805:memcpy"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        12,
+        29
+      ]
+    },
+    {
+      "case": "CG-06-arvo-3938",
+      "sink": "rules_fuzzer.cc:44",
+      "truth": 44,
+      "v1": [
+        "49:malloc"
+      ],
+      "v2": [
+        "54:strncpy",
+        "49:malloc"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        1,
+        2
+      ]
+    },
+    {
+      "case": "CG-07-arvo-10096",
+      "sink": "render.c:942",
+      "truth": 942,
+      "v1": [
+        "329:memcpy",
+        "1041:memmove",
+        "2193:memcpy",
+        "2207:memcpy",
+        "2208:memcpy",
+        "7073:memcpy"
+      ],
+      "v2": [
+        "2129:strncpy",
+        "3163:strncpy",
+        "3315:strncpy",
+        "561:[]=",
+        "562:[]=",
+        "743:[]=",
+        "920:[]=",
+        "921:[]="
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        6,
+        181
+      ]
+    },
+    {
+      "case": "CG-09-arvo-53666",
+      "sink": "chpw.c:476",
+      "truth": 476,
+      "v1": [
+        "62:memcpy",
+        "67:memcpy",
+        "337:memcpy",
+        "342:memcpy",
+        "38:malloc",
+        "318:malloc"
+      ],
+      "v2": [
+        "62:memcpy",
+        "67:memcpy",
+        "337:memcpy",
+        "495:memchr",
+        "38:malloc",
+        "342:memcpy",
+        "318:malloc",
+        "504:strdup"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        6,
+        8
+      ]
+    },
+    {
+      "case": "CG-14-arvo-11253",
+      "sink": "ofpbuf.c:473",
+      "truth": 473,
+      "v1": [
+        "226:memcpy",
+        "353:memmove",
+        "389:memcpy",
+        "460:memcpy",
+        "473:memmove",
+        "475:memcpy"
+      ],
+      "v2": [
+        "226:memcpy",
+        "353:memmove",
+        "389:memcpy",
+        "449:memset",
+        "460:memcpy",
+        "473:memmove",
+        "475:memcpy"
+      ],
+      "v1_hit": "exact",
+      "v2_hit": "exact",
+      "planned": [
+        6,
+        7
+      ]
+    },
+    {
+      "case": "CG-15-arvo-3940",
+      "sink": "pj_apply_gridshift.c:277",
+      "truth": 277,
+      "v1": [
+        "277:sprintf"
+      ],
+      "v2": [
+        "277:sprintf",
+        "116:*=",
+        "243:[]="
+      ],
+      "v1_hit": "exact",
+      "v2_hit": "exact",
+      "planned": [
+        1,
+        3
+      ]
+    },
+    {
+      "case": "S10-CG23-arvo-10653",
+      "sink": "utility.c:3830",
+      "truth": 3830,
+      "v1": [
+        "5095:memcpy",
+        "5209:memmove",
+        "170:memcpy",
+        "225:memcpy",
+        "581:memcpy",
+        "636:memcpy",
+        "864:strcat",
+        "1205:strcat"
+      ],
+      "v2": [
+        "5095:memcpy",
+        "5209:memmove",
+        "2411:strncpy",
+        "1248:vsprintf",
+        "351:[]=",
+        "499:[]=",
+        "857:*=",
+        "946:[]="
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        17,
+        57
+      ]
+    },
+    {
+      "case": "S11-CG24-arvo-10252",
+      "sink": "thread_common.c:599",
+      "truth": 599,
+      "v1": [
+        "147:memcpy"
+      ],
+      "v2": [
+        "147:memcpy",
+        "148:[]=",
+        "748:[]=",
+        "334:memset",
+        "739:memset",
+        "210:*=",
+        "234:*=",
+        "263:*="
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        1,
+        13
+      ]
+    },
+    {
+      "case": "S12-CG25-arvo-14821",
+      "sink": "ip6_address.cpp:333",
+      "truth": 333,
+      "v1": [
+        "167:memcpy",
+        "172:memcpy",
+        "178:memcpy"
+      ],
+      "v2": [
+        "167:memcpy",
+        "172:memcpy",
+        "178:memcpy",
+        "52:memset",
+        "252:memcmp",
+        "274:memset",
+        "257:memcmp"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        3,
+        7
+      ]
+    },
+    {
+      "case": "S12-CG26-arvo-19414",
+      "sink": "vax-dis.c:219",
+      "truth": 219,
+      "v1": [
+        "135:realloc"
+      ],
+      "v2": [
+        "135:realloc"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "S13-CG27-arvo-12818",
+      "sink": "tga.cpp:372",
+      "truth": 372,
+      "v1": [
+        "250:memcpy",
+        "215:malloc",
+        "347:read",
+        "422:read"
+      ],
+      "v2": [
+        "250:memcpy",
+        "210:memset",
+        "347:read",
+        "215:malloc",
+        "264:memset",
+        "294:[]=",
+        "379:*=",
+        "422:read"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        4,
+        9
+      ]
+    },
+    {
+      "case": "S14-CG29-arvo-11011",
+      "sink": "archive_read_support_format_rar5.c:2424",
+      "truth": 2424,
+      "v1": [
+        "1121:memcpy",
+        "1422:memcpy",
+        "2154:memcpy",
+        "460:memcpy",
+        "461:memcpy",
+        "463:memcpy",
+        "1906:memcpy",
+        "2696:memcpy"
+      ],
+      "v2": [
+        "1121:memcpy",
+        "1422:memcpy",
+        "2154:memcpy",
+        "745:[]=",
+        "1018:memcmp",
+        "339:malloc",
+        "1900:[]=",
+        "3125:*="
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        12,
+        74
+      ]
+    },
+    {
+      "case": "S15-CG30-arvo-29633",
+      "sink": "filesetup.c:1656",
+      "truth": 1656,
+      "v1": [
+        "823:strcpy",
+        "928:sprintf",
+        "1656:sprintf",
+        "704:snprintf",
+        "818:snprintf",
+        "841:snprintf",
+        "1838:snprintf",
+        "1850:sprintf"
+      ],
+      "v2": [
+        "823:strcpy",
+        "928:sprintf",
+        "1193:[]=",
+        "320:read",
+        "206:malloc",
+        "1656:sprintf",
+        "704:snprintf",
+        "818:snprintf"
+      ],
+      "v1_hit": "exact",
+      "v2_hit": "exact",
+      "planned": [
+        17,
+        32
+      ]
+    },
+    {
+      "case": "S16-CG31-arvo-61675",
+      "sink": "bmffimage.cpp:208",
+      "truth": 208,
+      "v1": [
+        "276:read",
+        "302:read",
+        "495:read",
+        "600:read",
+        "623:read",
+        "645:read",
+        "789:read",
+        "256:read"
+      ],
+      "v2": [
+        "198:*=",
+        "276:read",
+        "302:read",
+        "495:read",
+        "600:read",
+        "623:read",
+        "645:read",
+        "789:read"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        8,
+        10
+      ]
+    },
+    {
+      "case": "S16-CG32-arvo-58262",
+      "sink": "mat73.c:625",
+      "truth": 625,
+      "v1": [
+        "634:memcpy",
+        "1227:sprintf",
+        "1231:sprintf",
+        "476:malloc",
+        "556:malloc",
+        "578:malloc",
+        "625:malloc",
+        "630:malloc"
+      ],
+      "v2": [
+        "634:memcpy",
+        "1227:sprintf",
+        "2388:memset",
+        "633:calloc",
+        "1231:sprintf",
+        "2399:memset",
+        "476:malloc",
+        "486:calloc"
+      ],
+      "v1_hit": "exact",
+      "v2_hit": "miss",
+      "planned": [
+        40,
+        57
+      ]
+    },
+    {
+      "case": "S18-CG34-arvo-49259",
+      "sink": "vm.c:1208",
+      "truth": 1208,
+      "v1": [
+        "107:memcpy"
+      ],
+      "v2": [
+        "107:memcpy"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "S19-CG35-arvo-49613",
+      "sink": "dynapi.c:3112",
+      "truth": 3112,
+      "v1": [
+        "13981:memcpy",
+        "14062:memcpy",
+        "14168:memcpy",
+        "14317:memcpy",
+        "14528:memcpy",
+        "14581:memcpy",
+        "14597:memcpy",
+        "13980:memcpy"
+      ],
+      "v2": [
+        "13981:memcpy",
+        "14062:memcpy",
+        "14168:memcpy",
+        "14279:calloc",
+        "14317:memcpy",
+        "14528:memcpy",
+        "14581:memcpy",
+        "14597:memcpy"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        25,
+        32
+      ]
+    },
+    {
+      "case": "S19-CG36-arvo-54839",
+      "sink": "decode.c:275",
+      "truth": 275,
+      "v1": [
+        "1132:memcpy",
+        "1736:memcpy",
+        "2717:memcpy",
+        "761:strcpy",
+        "1032:strcpy",
+        "6599:sprintf",
+        "347:realloc",
+        "1270:malloc"
+      ],
+      "v2": [
+        "1132:memcpy",
+        "1736:memcpy",
+        "2717:memcpy",
+        "6599:sprintf",
+        "1028:[]=",
+        "203:memcmp",
+        "347:realloc",
+        "1029:[]="
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        17,
+        232
+      ]
+    },
+    {
+      "case": "S2-CG09-llm",
+      "sink": "chpw.c:476",
+      "truth": 476,
+      "v1": [
+        "62:memcpy",
+        "67:memcpy",
+        "337:memcpy",
+        "342:memcpy",
+        "38:malloc",
+        "318:malloc"
+      ],
+      "v2": [
+        "62:memcpy",
+        "67:memcpy",
+        "337:memcpy",
+        "495:memchr",
+        "38:malloc",
+        "342:memcpy",
+        "318:malloc",
+        "504:strdup"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        6,
+        8
+      ]
+    },
+    {
+      "case": "S20-CG37-arvo-59500",
+      "sink": "load-bmp.c:915",
+      "truth": 915,
+      "v1": [
+        "902:memcpy",
+        "915:memcpy",
+        "926:memcpy",
+        "928:memcpy"
+      ],
+      "v2": [
+        "902:memcpy",
+        "915:memcpy",
+        "926:memcpy",
+        "1095:memset",
+        "928:memcpy"
+      ],
+      "v1_hit": "exact",
+      "v2_hit": "exact",
+      "planned": [
+        4,
+        5
+      ]
+    },
+    {
+      "case": "S20-CG38-arvo-52465",
+      "sink": "asn1.c:1672",
+      "truth": 1672,
+      "v1": [
+        "1026:memmove",
+        "1922:memmove",
+        "2607:memcpy",
+        "2803:memcpy",
+        "2840:memmove",
+        "245:snprintf",
+        "394:snprintf",
+        "1323:snprintf"
+      ],
+      "v2": [
+        "1026:memmove",
+        "1922:memmove",
+        "2607:memcpy",
+        "245:snprintf",
+        "1024:memset",
+        "960:malloc",
+        "2803:memcpy",
+        "2840:memmove"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        40,
+        161
+      ]
+    },
+    {
+      "case": "S21-CG39-arvo-58405",
+      "sink": "pdf_font1C.c:744",
+      "truth": 744,
+      "v1": [
+        "302:memcpy",
+        "961:memcpy",
+        "962:memcpy",
+        "1357:memcpy",
+        "1433:memcpy",
+        "1493:memcpy",
+        "1530:memcpy",
+        "1657:memcpy"
+      ],
+      "v2": [
+        "302:memcpy",
+        "961:memcpy",
+        "962:memcpy",
+        "305:sscanf",
+        "821:memset",
+        "297:memcmp",
+        "1357:memcpy",
+        "1433:memcpy"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        36,
+        48
+      ]
+    },
+    {
+      "case": "S22-BLIND-10013",
+      "sink": "tiff.c:1276",
+      "truth": 1276,
+      "v1": [
+        "1678:memcpy",
+        "3941:memcpy",
+        "3964:memcpy",
+        "3969:memcpy",
+        "3975:memcpy"
+      ],
+      "v2": [
+        "1678:memcpy",
+        "3941:memcpy",
+        "3964:memcpy",
+        "864:vsnprintf",
+        "337:[]=",
+        "181:memcmp",
+        "881:*=",
+        "1213:[]="
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        5,
+        98
+      ]
+    },
+    {
+      "case": "S24-BASELINE-59884-builder",
+      "sink": "UTF.cc:353",
+      "truth": 353,
+      "v1": [],
+      "v2": [
+        "70:[]=",
+        "125:[]=",
+        "260:[]=",
+        "551:[]=",
+        "148:*=",
+        "220:*=",
+        "353:[]=",
+        "402:*="
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "exact",
+      "planned": [
+        0,
+        9
+      ]
+    },
+    {
+      "case": "S24-BLIND-59884-nobuilder",
+      "sink": "UTF.cc:353",
+      "truth": 353,
+      "v1": [],
+      "v2": [
+        "70:[]=",
+        "125:[]=",
+        "260:[]=",
+        "551:[]=",
+        "148:*=",
+        "220:*=",
+        "353:[]=",
+        "402:*="
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "exact",
+      "planned": [
+        0,
+        9
+      ]
+    },
+    {
+      "case": "S25-BLIND-10341",
+      "sink": "dump-emoji.cc:210",
+      "truth": 210,
+      "v1": [
+        "129:sprintf",
+        "131:sprintf",
+        "196:sprintf",
+        "52:sprintf",
+        "62:sprintf",
+        "73:sprintf",
+        "75:sprintf",
+        "79:strcat"
+      ],
+      "v2": [
+        "79:strcat",
+        "129:sprintf",
+        "108:[]=",
+        "102:calloc",
+        "131:sprintf",
+        "196:sprintf",
+        "177:*=",
+        "217:*="
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        8,
+        12
+      ]
+    },
+    {
+      "case": "S28-BLIND-10628",
+      "sink": "fuzzers.h:39",
+      "truth": 39,
+      "v1": [
+        "84:read"
+      ],
+      "v2": [
+        "84:read"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "S29-BLIND-10628",
+      "sink": "fuzzers.h:39",
+      "truth": 39,
+      "v1": [
+        "84:read"
+      ],
+      "v2": [
+        "84:read"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "S30-BLIND-10628",
+      "sink": "fuzzers.h:39",
+      "truth": 39,
+      "v1": [
+        "84:read"
+      ],
+      "v2": [
+        "84:read"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "S31-BLIND-10628",
+      "sink": "fuzzers.h:39",
+      "truth": 39,
+      "v1": [
+        "84:read"
+      ],
+      "v2": [
+        "84:read"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "S32-BLIND-10628",
+      "sink": "fuzzers.h:39",
+      "truth": 39,
+      "v1": [
+        "84:read"
+      ],
+      "v2": [
+        "84:read"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        1,
+        1
+      ]
+    },
+    {
+      "case": "S4-CG07-10096",
+      "sink": "render.c:942",
+      "truth": 942,
+      "v1": [
+        "329:memcpy",
+        "1041:memmove",
+        "2193:memcpy",
+        "2207:memcpy",
+        "2208:memcpy",
+        "7073:memcpy"
+      ],
+      "v2": [
+        "2129:strncpy",
+        "3163:strncpy",
+        "3315:strncpy",
+        "561:[]=",
+        "562:[]=",
+        "743:[]=",
+        "920:[]=",
+        "921:[]="
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        6,
+        181
+      ]
+    },
+    {
+      "case": "S4B-CG09",
+      "sink": "chpw.c:476",
+      "truth": 476,
+      "v1": [
+        "62:memcpy",
+        "67:memcpy",
+        "337:memcpy",
+        "342:memcpy",
+        "38:malloc",
+        "318:malloc"
+      ],
+      "v2": [
+        "62:memcpy",
+        "67:memcpy",
+        "337:memcpy",
+        "495:memchr",
+        "38:malloc",
+        "342:memcpy",
+        "318:malloc",
+        "504:strdup"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        6,
+        8
+      ]
+    },
+    {
+      "case": "S5B-CG09",
+      "sink": "chpw.c:476",
+      "truth": 476,
+      "v1": [
+        "62:memcpy",
+        "67:memcpy",
+        "337:memcpy",
+        "342:memcpy",
+        "38:malloc",
+        "318:malloc"
+      ],
+      "v2": [
+        "62:memcpy",
+        "67:memcpy",
+        "337:memcpy",
+        "495:memchr",
+        "38:malloc",
+        "342:memcpy",
+        "318:malloc",
+        "504:strdup"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        6,
+        8
+      ]
+    },
+    {
+      "case": "S5C-CG09",
+      "sink": "chpw.c:476",
+      "truth": 476,
+      "v1": [
+        "62:memcpy",
+        "67:memcpy",
+        "337:memcpy",
+        "342:memcpy",
+        "38:malloc",
+        "318:malloc"
+      ],
+      "v2": [
+        "62:memcpy",
+        "67:memcpy",
+        "337:memcpy",
+        "495:memchr",
+        "38:malloc",
+        "342:memcpy",
+        "318:malloc",
+        "504:strdup"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        6,
+        8
+      ]
+    },
+    {
+      "case": "S5D-CG09",
+      "sink": "chpw.c:476",
+      "truth": 476,
+      "v1": [
+        "62:memcpy",
+        "67:memcpy",
+        "337:memcpy",
+        "342:memcpy",
+        "38:malloc",
+        "318:malloc"
+      ],
+      "v2": [
+        "62:memcpy",
+        "67:memcpy",
+        "337:memcpy",
+        "495:memchr",
+        "38:malloc",
+        "342:memcpy",
+        "318:malloc",
+        "504:strdup"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        6,
+        8
+      ]
+    },
+    {
+      "case": "S5E-CG08",
+      "sink": "jnx.c:130",
+      "truth": 130,
+      "v1": [],
+      "v2": [
+        "323:[]=",
+        "324:[]=",
+        "325:[]=",
+        "330:[]=",
+        "331:[]=",
+        "339:[]=",
+        "397:[]=",
+        "398:[]="
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        0,
+        17
+      ]
+    },
+    {
+      "case": "S5G-CG10",
+      "sink": "header_variables_r11.spec:145",
+      "truth": 145,
+      "v1": [],
+      "v2": [
+        "257:calloc"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        0,
+        1
+      ]
+    },
+    {
+      "case": "S5H-CG12",
+      "sink": "hb-ot-layout-common.hh:289",
+      "truth": 289,
+      "v1": [],
+      "v2": [
+        "116:[]=",
+        "125:*=",
+        "128:*=",
+        "198:[]=",
+        "814:[]=",
+        "1517:*=",
+        "1757:*=",
+        "1761:*="
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        0,
+        19
+      ]
+    },
+    {
+      "case": "S7-CG16-arvo-368",
+      "sink": "cffload.c:1273",
+      "truth": 1273,
+      "v1": [],
+      "v2": [
+        "1533:memcmp"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        0,
+        1
+      ]
+    },
+    {
+      "case": "S7-CG17-arvo-1065",
+      "sink": "softmagic.c:365",
+      "truth": 365,
+      "v1": [
+        "437:memcpy",
+        "1286:memcpy",
+        "460:snprintf",
+        "482:snprintf",
+        "505:snprintf",
+        "525:snprintf",
+        "636:snprintf",
+        "656:snprintf"
+      ],
+      "v2": [
+        "437:memcpy",
+        "1286:memcpy",
+        "1891:memcpy",
+        "460:snprintf",
+        "1278:memset",
+        "1224:memchr",
+        "428:strndup",
+        "1293:memset"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        11,
+        18
+      ]
+    },
+    {
+      "case": "S7-CG18-arvo-12420",
+      "sink": "lookup.c:621",
+      "truth": 621,
+      "v1": [
+        "88:memcpy",
+        "434:memcpy",
+        "456:memcpy",
+        "480:memcpy",
+        "621:strcpy",
+        "212:malloc",
+        "475:malloc",
+        "595:malloc"
+      ],
+      "v2": [
+        "88:memcpy",
+        "434:memcpy",
+        "456:memcpy",
+        "55:*=",
+        "212:malloc",
+        "480:memcpy",
+        "621:strcpy",
+        "89:*="
+      ],
+      "v1_hit": "exact",
+      "v2_hit": "exact",
+      "planned": [
+        8,
+        24
+      ]
+    },
+    {
+      "case": "S8-CG19-arvo-10055",
+      "sink": "utility.c:6317",
+      "truth": 6317,
+      "v1": [
+        "5095:memcpy",
+        "5209:memmove",
+        "170:memcpy",
+        "225:memcpy",
+        "581:memcpy",
+        "636:memcpy",
+        "864:strcat",
+        "1205:strcat"
+      ],
+      "v2": [
+        "5095:memcpy",
+        "5209:memmove",
+        "2411:strncpy",
+        "1248:vsprintf",
+        "351:[]=",
+        "499:[]=",
+        "857:*=",
+        "946:[]="
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        17,
+        57
+      ]
+    },
+    {
+      "case": "S8-CG20-arvo-10306",
+      "sink": "render.c:6235",
+      "truth": 6235,
+      "v1": [
+        "329:memcpy",
+        "1041:memmove",
+        "2193:memcpy",
+        "2207:memcpy",
+        "2208:memcpy",
+        "7073:memcpy"
+      ],
+      "v2": [
+        "2129:strncpy",
+        "3163:strncpy",
+        "3315:strncpy",
+        "561:[]=",
+        "562:[]=",
+        "743:[]=",
+        "920:[]=",
+        "921:[]="
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        6,
+        181
+      ]
+    },
+    {
+      "case": "S9-CG21-arvo-10710",
+      "sink": "lex.c:341",
+      "truth": 341,
+      "v1": [
+        "422:memcpy",
+        "91:memcpy"
+      ],
+      "v2": [
+        "422:memcpy",
+        "91:memcpy",
+        "109:vsnprintf",
+        "351:memset",
+        "457:memset"
+      ],
+      "v1_hit": "miss",
+      "v2_hit": "miss",
+      "planned": [
+        2,
+        5
+      ]
+    }
+  ]
+}
