@@ -1,0 +1,12 @@
+# P4：受控 fixture 的构建描述
+name: discovery-fixture
+format: unknown
+sources:
+  - vuln_parser.c
+includes:
+  - .
+build:
+  mode: main
+fuzz:
+  seconds: 3
+  workers: 4

@@ -1,7 +1,8 @@
 # Large local benchmark/workspace artifacts (not source)
-workspace/
-experiments/
-discovery/
+# 只忽略仓库根下的本地数据目录，绝不能匹配 agent/discovery 这类源码包
+/workspace/
+/experiments/
+/discovery/
 
 # Runtime state / databases / logs
 .platform/
@@ -10,8 +11,8 @@ discovery/
 *.sqlite
 *.sqlite3
 *.log
-runs/
-logs/
+/runs/
+/logs/
 
 # Secrets / local env
 .env
