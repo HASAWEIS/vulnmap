@@ -190,6 +190,7 @@ class ResearchController:
                  emit_events: bool = False,
                  proposal_gate: ProposalGate | None = None,
                  policy_version: str = "v3-p2b",
+                 consult_policy: Mapping | None = None,
                  clock: Callable[[], float] = time.time) -> None:
         self.task = dict(task or {})
         self.store = store
@@ -227,7 +228,8 @@ class ResearchController:
         self.session = session or ResearchSession(
             binding=self._binding(1), registry=self.registry, mode="explore",
             store=store, session_state=self.state,
-            config_role=self._config_role())
+            config_role=self._config_role(),
+            consult_policy=consult_policy or self.task.get("consult_policy"))
         self.session.binding = self._binding(1)
 
     def _ledger_budget(self, limits: Mapping) -> LedgerBudget | None:

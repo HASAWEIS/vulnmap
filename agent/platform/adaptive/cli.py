@@ -707,6 +707,7 @@ def run_research(task_id: str, store, bus, *, workdir=None, evidence_root=None,
                  cancel: Callable[[], bool] | None = None,
                  policy: Any = None, emit_events: bool = True,
                  proposal_gate: Any = None,
+                 consult_policy=None,
                  tokens_used: int = 0,
                  clock: Callable[[], float] = time.time) -> dict:
     """跑一次研究循环（PLANNED → RUNNING → 映射终态），返回报告文档。
@@ -834,7 +835,8 @@ def run_research(task_id: str, store, bus, *, workdir=None, evidence_root=None,
         policy=policy or AdoptionPolicy(), campaign=campaign,
         max_rounds=round_cap, max_same_facts=max(1, int(max_same_facts)),
         budget=budget, cancel=cancel_hook, emit_events=bool(emit_events),
-        proposal_gate=proposal_gate, clock=clock)
+        proposal_gate=proposal_gate, clock=clock,
+        consult_policy=consult_policy)
     started = now()
     # W3：本次运行的事件水位（交接只封存这次跑出来的执行）
     existing = store.list_events(task_id)

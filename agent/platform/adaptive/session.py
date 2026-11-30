@@ -735,7 +735,8 @@ class ResearchSession:
                  context_role: ContextRole | None = None,
                  advisor: Callable[[Mapping, Mapping], Any] | None = None,
                  config_role: ConfigRole | None = None,
-                 max_attempts: int = 3) -> None:
+                 max_attempts: int = 3,
+                 consult_policy: Mapping | None = None) -> None:
         self.binding = binding
         self.registry = registry
         self.mode = str(mode or "explore")
@@ -755,6 +756,13 @@ class ResearchSession:
         self.advisor_calls = 0
         self.advisor_errors: list[str] = []
         self.llm_suggestions = 0
+        # 咨询闸：只在停滞/崩溃时问模型，且有硬预算（默认 6 次）。
+        policy = dict(consult_policy or {})
+        self.consult_mode = str(policy.get("mode") or "stall_or_crash")
+        self.max_consults = max(0, int(policy.get("max_consults", 6)))
+        self.consult_triggers: list[dict] = []
+        self.consult_skipped: list[dict] = []
+        self._last_coverage: int | None = None
 
     # ---- 轮次 ----
     def begin_round(self, round_no: int, binding: Binding | None = None) -> None:
@@ -822,7 +830,9 @@ class ResearchSession:
                     purpose="variant", ref="dictionary"))
             actions.append(ProposedAction(
                 action="run_epoch",
-                params={"kind": "fuzz", "seconds": 0.2, "workers": 1,
+                params={"kind": "fuzz",
+                        "seconds": self.epoch_seconds(self.consult_trigger(observation)),
+                        "workers": 1,
                         "hypothesis_id": observation.hypothesis_id},
                 purpose="execute", ref="trial"))
         elif diagnosis.code in ("candidate_observed",):
@@ -856,11 +866,60 @@ class ResearchSession:
         return (f"s{int(self.binding.epoch):02d}r{int(self.round_no):02d}"
                 f"-{int(index):02d}")
 
+
+    # ---- 咨询闸：停滞/崩溃才问 ----
+    def _coverage_bits(self, observation: Observation) -> int | None:
+        cov = observation.coverage or {}
+        for key in ("covered", "coverage_bits", "bits"):
+            value = cov.get(key)
+            if isinstance(value, int):
+                return value
+            if isinstance(value, str) and value.isdigit():
+                return int(value)
+        return None
+
+    def _crash_seen(self, observation: Observation) -> bool:
+        value = observation.candidates
+        if isinstance(value, int):
+            return value > 0
+        return bool(value not in (None, "", [], {})) and value != UNKNOWN
+
+    def consult_trigger(self, observation: Observation, *,
+                       advance: bool = False) -> str:
+        """返回 crash / stall / progress / unknown —— 决定这次要不要问模型。"""
+        bits = self._coverage_bits(observation)
+        delta = None if bits is None or self._last_coverage is None else bits - self._last_coverage
+        if bits is not None and advance:
+            self._last_coverage = bits
+        if self._crash_seen(observation):
+            return "crash"
+        if delta is None:
+            return "unknown"
+        return "stall" if delta <= 0 else "progress"
+
+    def epoch_seconds(self, trigger: str) -> float:
+        """有进展就多跑一点，停滞就短一点，好尽早咨询。"""
+        return 0.2 if trigger in ("stall", "unknown") else 1.0
+
     # ---- LLM 顾问（只建议） ----
     def _with_advisor(self, plan: ResearchPlan, observation: Observation,
                       diagnosis: Diagnosis) -> ResearchPlan:
         if self.advisor is None:
             return plan
+        trigger = self.consult_trigger(observation, advance=True)
+        if self.consult_mode == "stall_or_crash" and trigger == "progress":
+            self.consult_skipped.append({"round": int(observation.round_no),
+                                        "trigger": trigger,
+                                        "reason": "coverage_increasing"})
+            return plan
+        if self.advisor_calls >= self.max_consults:
+            self.consult_skipped.append({"round": int(observation.round_no),
+                                        "trigger": trigger,
+                                        "reason": "consult_budget_exhausted"})
+            return plan
+        self.consult_triggers.append({"round": int(observation.round_no),
+                                      "trigger": trigger,
+                                      "call": self.advisor_calls + 1})
         self.advisor_calls += 1
         try:
             raw = self.advisor(observation.to_dict(), diagnosis.to_dict())

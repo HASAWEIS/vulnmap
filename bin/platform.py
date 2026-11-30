@@ -297,6 +297,8 @@ def _cmd_run_research(args, store, workdir: Path, evidence_root: Path) -> int:
         out = run_research(
             args.task_id, store, EventBus(store),
             workdir=workdir, evidence_root=evidence_root,
+            consult_policy={"mode": "stall_or_crash",
+                            "max_consults": (args.max_agent_consults or 6)},
             research_root=args.research_root or None,
             campaign=args.campaign or "",
             max_rounds=args.max_rounds or DEFAULT_MAX_ROUNDS,
@@ -1327,6 +1329,8 @@ def build_parser() -> argparse.ArgumentParser:
                     help="走研究循环（V3，默认）；观察→诊断→改副本→构建/冒烟→执行→停止")
     rn.add_argument("--no-research", dest="research", action="store_false",
                     help="回到 V2 单次执行（run_execution）；--kind/--replay-cmd 只在该模式生效")
+    rn.add_argument("--max-agent-consults", type=int, default=0,
+                    help="模型咨询次数上限（0=默认 6）；只在停滞/崩溃时咨询")
     rn.add_argument("--max-rounds", type=int, default=0,
                     help="研究循环最多轮数（0=默认 6）")
     rn.add_argument("--campaign", default="",
