@@ -306,6 +306,21 @@ def register_routes(app, root) -> None:
                 "auth": auth}
 
     # ------------------------------------------------------------ 详情 / 时间线
+    # ------------------------------------------------------------ 指引 / 下一步
+    @app.get("/api/platform/guide/{benchmark}")
+    def platform_guide(benchmark: str):
+        """只读：该赛道的做题指引（材料边界与步骤）。"""
+        from agent.platform.guide import guide_for
+        return guide_for(benchmark)
+
+    @app.get("/api/platform/tasks/{task_id}/next")
+    def platform_next(task_id: str):
+        """只读：这个任务下一步该做什么、命令是什么、卡在哪。"""
+        from agent.platform.guide import next_step
+        with _open() as store:
+            _task_or_404(store, task_id)
+            return next_step(store, task_id)
+
     @app.get("/api/platform/tasks/{task_id}")
     def platform_task(task_id: str):
         """任务详情：状态 + 预算 + 时间线（事件重放得到的状态迁移）。"""

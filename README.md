@@ -192,6 +192,11 @@ python3 vulnmap_platform/serve.py --port 8900
 
 ### `bin/platform.py`
 
+```bash
+python3 bin/platform.py guide cybergym   # 该赛道怎么做题（材料边界/步骤）
+python3 bin/platform.py next <task_id>    # 这个任务下一步做什么
+```
+
 ```text
 submit preflight status events evidence replay understand hypotheses program
 plan run cancel budget candidates verify smoke verifications reviews reports

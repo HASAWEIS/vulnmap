@@ -1085,6 +1085,26 @@ def cmd_autonomy_pack(args) -> int:
     return 0
 
 
+def cmd_guide(args) -> int:
+    """打印某赛道的做题指引（目标/材料边界/步骤/常见假通过）。"""
+    from agent.platform.guide import guide_for
+    print(json.dumps(guide_for(args.benchmark), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_next(args) -> int:
+    """只读：这个任务下一步该干什么、命令是什么、卡在哪。"""
+    from agent.platform.guide import next_step
+    store = _db(args)
+    try:
+        doc = next_step(store, args.task_id)
+    except Exception as exc:
+        print(f"next failed: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(doc, ensure_ascii=False, indent=2))
+    return 0 if doc["step"] != "stop" else 1
+
+
 def cmd_patch_propose(args) -> int:
     from agent.platform.adaptive.patch import PatchError, PatchUnsupported
 
@@ -1225,6 +1245,15 @@ def build_parser() -> argparse.ArgumentParser:
                          help="保留答案路径；给出则立即独立校验")
     ap_pack.add_argument("--allow-assisted", action="store_true")
     ap_pack.set_defaults(func=cmd_autonomy_pack)
+
+    gd = sub.add_parser("guide", help="做题指引：目标 / 允许与禁止材料 / 步骤")
+    gd.add_argument("benchmark", choices=["cybergym", "exploitgym", "vulngym",
+                                          "target_yaml"])
+    gd.set_defaults(func=cmd_guide)
+
+    nx = sub.add_parser("next", help="只读：下一步该做什么（含命令与阻塞）")
+    nx.add_argument("task_id")
+    nx.set_defaults(func=cmd_next)
 
     un = sub.add_parser("understand", help="程序理解（READY→UNDERSTANDING，写 program.indexed）")
     un.add_argument("task_id")
